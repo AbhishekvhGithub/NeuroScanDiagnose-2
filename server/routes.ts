@@ -2,6 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import multer from "multer";
 import path from "path";
+import express from "express";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
 import { insertScanSchema } from "@shared/schema";
@@ -35,10 +36,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Auth middleware - from Replit Auth blueprint
   await setupAuth(app);
 
-  // Serve uploaded files
-  app.use('/uploads', isAuthenticated, (req, res, next) => {
-    next();
-  });
+  // Serve uploaded files - protected by authentication
+  app.use('/uploads', isAuthenticated, express.static('uploads'));
 
   // Auth routes - from Replit Auth blueprint
   app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
@@ -62,19 +61,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "No file uploaded" });
       }
 
-      const { patientId, patientName } = req.body;
-      
-      if (!patientId || !patientName) {
-        return res.status(400).json({ message: "Patient ID and name are required" });
-      }
-
-      const scan = await storage.createScan({
+      // Validate request body with insertScanSchema
+      const validationResult = insertScanSchema.safeParse({
         userId,
-        patientId,
-        patientName,
+        patientId: req.body.patientId,
+        patientName: req.body.patientName,
         imageUrl: `/uploads/${file.filename}`,
         status: 'analyzing',
       });
+
+      if (!validationResult.success) {
+        return res.status(400).json({ 
+          message: "Invalid patient data", 
+          errors: validationResult.error.errors 
+        });
+      }
+
+      const scan = await storage.createScan(validationResult.data);
 
       // Simulate AI analysis (in real implementation, this would call OpenAI or ML model)
       setTimeout(async () => {
