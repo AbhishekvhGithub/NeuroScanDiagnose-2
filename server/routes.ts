@@ -40,6 +40,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Serve uploaded files - protected by authentication
   app.use('/uploads', isAuthenticated, express.static('uploads'));
+  
+  // Serve diagnostic report files - protected by authentication
+  app.use('/reports', isAuthenticated, express.static('reports'));
 
   // Validation schemas
   const updateProfileSchema = z.object({
@@ -250,6 +253,100 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error generating report:", error);
       res.status(500).json({ message: "Failed to generate report" });
+    }
+  });
+
+  // Create diagnostic report
+  app.post('/api/scans/:scanId/reports', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { scanId } = req.params;
+      const { filePath, title, summary, notes, metadata } = req.body;
+      
+      const scan = await storage.getScan(scanId);
+      if (!scan) {
+        return res.status(404).json({ message: "Scan not found" });
+      }
+
+      if (scan.userId !== userId) {
+        return res.status(403).json({ message: "Forbidden" });
+      }
+
+      if (!filePath) {
+        return res.status(400).json({ message: "File path is required" });
+      }
+
+      const report = await storage.createDiagnosticReport({
+        scanId,
+        filePath,
+        title: title || null,
+        summary: summary || null,
+        notes: notes || null,
+        metadata: metadata || null,
+        generatedBy: userId,
+      });
+
+      res.status(201).json(report);
+    } catch (error) {
+      console.error("Error creating diagnostic report:", error);
+      res.status(500).json({ message: "Failed to create diagnostic report" });
+    }
+  });
+
+  // Get all reports for a scan
+  app.get('/api/scans/:scanId/reports', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { scanId } = req.params;
+      
+      const scan = await storage.getScan(scanId);
+      if (!scan) {
+        return res.status(404).json({ message: "Scan not found" });
+      }
+
+      if (scan.userId !== userId) {
+        return res.status(403).json({ message: "Forbidden" });
+      }
+
+      const reports = await storage.getReportsByScan(scanId);
+      res.json(reports);
+    } catch (error) {
+      console.error("Error fetching reports:", error);
+      res.status(500).json({ message: "Failed to fetch reports" });
+    }
+  });
+
+  // Get all reports for the current user
+  app.get('/api/reports', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const reports = await storage.listUserReports(userId);
+      res.json(reports);
+    } catch (error) {
+      console.error("Error fetching user reports:", error);
+      res.status(500).json({ message: "Failed to fetch reports" });
+    }
+  });
+
+  // Get single diagnostic report
+  app.get('/api/reports/:id', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const report = await storage.getDiagnosticReport(req.params.id);
+      
+      if (!report) {
+        return res.status(404).json({ message: "Report not found" });
+      }
+
+      const scan = await storage.getScan(report.scanId);
+      if (!scan || scan.userId !== userId) {
+        return res.status(403).json({ message: "Forbidden" });
+      }
+
+      res.json(report);
+    } catch (error) {
+      console.error("Error fetching report:", error);
+      res.status(500).json({ message: "Failed to fetch report" });
     }
   });
 
