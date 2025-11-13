@@ -301,9 +301,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         scanId,
         filePath,
         title: title || `Diagnostic Report - ${scan.patientName}`,
-        summary: summary || null,
-        notes: notes || null,
-        metadata: metadata || null,
+        summary: summary || undefined,
+        notes: notes || undefined,
+        metadata: metadata || undefined,
         generatedBy: userId,
       });
 
