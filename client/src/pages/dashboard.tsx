@@ -161,20 +161,25 @@ export default function Dashboard() {
 
   return (
     <div className="space-y-8">
-      <div>
-        <h1 className="text-3xl font-semibold mb-2" data-testid="text-page-title">
-          Dashboard
-        </h1>
-        <p className="text-muted-foreground">
-          Upload and analyze brain MRI scans for tumor detection
-        </p>
+      <div className="relative overflow-hidden rounded-md bg-gradient-to-br from-blue-500 via-blue-600 to-blue-700 dark:from-blue-600 dark:via-blue-700 dark:to-blue-800 p-8 text-white">
+        <div className="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full blur-3xl -mr-32 -mt-32"></div>
+        <div className="absolute bottom-0 left-0 w-48 h-48 bg-white/10 rounded-full blur-3xl -ml-24 -mb-24"></div>
+        <div className="relative">
+          <h1 className="text-3xl font-semibold mb-2" data-testid="text-page-title">
+            Dashboard
+          </h1>
+          <p className="text-blue-100">
+            Upload and analyze brain MRI scans for tumor detection
+          </p>
+        </div>
       </div>
 
       <div className="grid gap-4 md:grid-cols-4">
-        <Card>
+        <Card className="relative overflow-hidden bg-gradient-to-br from-purple-500 to-purple-600 dark:from-purple-600 dark:to-purple-700 border-0 text-white">
+          <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full blur-2xl -mr-16 -mt-16"></div>
           <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Scans</CardTitle>
-            <FolderOpen className="h-4 w-4 text-muted-foreground" />
+            <CardTitle className="text-sm font-medium text-white">Total Scans</CardTitle>
+            <FolderOpen className="h-4 w-4 text-purple-100" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-semibold" data-testid="text-total-scans">
@@ -183,10 +188,11 @@ export default function Dashboard() {
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="relative overflow-hidden bg-gradient-to-br from-orange-500 to-orange-600 dark:from-orange-600 dark:to-orange-700 border-0 text-white">
+          <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full blur-2xl -mr-16 -mt-16"></div>
           <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Analyzing</CardTitle>
-            <Activity className="h-4 w-4 text-muted-foreground" />
+            <CardTitle className="text-sm font-medium text-white">Analyzing</CardTitle>
+            <Activity className="h-4 w-4 text-orange-100" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-semibold" data-testid="text-analyzing-count">
@@ -195,10 +201,11 @@ export default function Dashboard() {
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="relative overflow-hidden bg-gradient-to-br from-green-500 to-green-600 dark:from-green-600 dark:to-green-700 border-0 text-white">
+          <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full blur-2xl -mr-16 -mt-16"></div>
           <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Completed</CardTitle>
-            <UploadIcon className="h-4 w-4 text-muted-foreground" />
+            <CardTitle className="text-sm font-medium text-white">Completed</CardTitle>
+            <UploadIcon className="h-4 w-4 text-green-100" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-semibold" data-testid="text-completed-count">
@@ -207,10 +214,11 @@ export default function Dashboard() {
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="relative overflow-hidden bg-gradient-to-br from-blue-500 to-blue-600 dark:from-blue-600 dark:to-blue-700 border-0 text-white">
+          <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full blur-2xl -mr-16 -mt-16"></div>
           <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Detection Rate</CardTitle>
-            <TrendingUp className="h-4 w-4 text-muted-foreground" />
+            <CardTitle className="text-sm font-medium text-white">Detection Rate</CardTitle>
+            <TrendingUp className="h-4 w-4 text-blue-100" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-semibold" data-testid="text-detection-rate">
