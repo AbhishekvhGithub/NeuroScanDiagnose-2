@@ -1,6 +1,5 @@
-import { users, scans, type User, type UpsertUser, type Scan, type InsertScan } from "@shared/schema";
-import { db } from "./db";
-import { eq, desc } from "drizzle-orm";
+import { type User, type UpsertUser, type Scan, type InsertScan } from "@shared/schema";
+import { randomUUID } from "crypto";
 
 // Interface for storage operations
 export interface IStorage {
@@ -15,47 +14,83 @@ export interface IStorage {
   updateScan(id: string, data: Partial<Scan>): Promise<Scan>;
 }
 
-export class DatabaseStorage implements IStorage {
+export class MemStorage implements IStorage {
+  private users: Map<string, User> = new Map();
+  private scans: Map<string, Scan> = new Map();
+
   // User operations - Required for Replit Auth
   async getUser(id: string): Promise<User | undefined> {
-    const [user] = await db.select().from(users).where(eq(users.id, id));
-    return user;
+    return this.users.get(id);
   }
 
   async upsertUser(userData: UpsertUser): Promise<User> {
-    const [user] = await db
-      .insert(users)
-      .values(userData)
-      .onConflictDoUpdate({
-        target: users.id,
-        set: {
-          ...userData,
-          updatedAt: new Date(),
-        },
-      })
-      .returning();
+    const existingUser = this.users.get(userData.id!);
+    const now = new Date();
+    
+    const user: User = {
+      id: userData.id!,
+      email: userData.email ?? null,
+      firstName: userData.firstName ?? null,
+      lastName: userData.lastName ?? null,
+      profileImageUrl: userData.profileImageUrl ?? null,
+      createdAt: existingUser?.createdAt ?? now,
+      updatedAt: now,
+    };
+    
+    this.users.set(user.id, user);
     return user;
   }
 
   // Scan operations
   async createScan(scanData: InsertScan): Promise<Scan> {
-    const [scan] = await db.insert(scans).values(scanData).returning();
+    const id = randomUUID();
+    const now = new Date();
+    
+    const scan: Scan = {
+      id,
+      userId: scanData.userId,
+      patientId: scanData.patientId,
+      patientName: scanData.patientName,
+      uploadDate: now,
+      imageUrl: scanData.imageUrl,
+      status: scanData.status ?? "pending",
+      tumorDetected: scanData.tumorDetected ?? null,
+      tumorType: scanData.tumorType ?? null,
+      confidence: scanData.confidence ?? null,
+      tumorSize: scanData.tumorSize ?? null,
+      tumorLocation: scanData.tumorLocation ?? null,
+      analysisData: scanData.analysisData ?? null,
+      reportGenerated: null,
+    };
+    
+    this.scans.set(id, scan);
     return scan;
   }
 
   async getScan(id: string): Promise<Scan | undefined> {
-    const [scan] = await db.select().from(scans).where(eq(scans.id, id));
-    return scan;
+    return this.scans.get(id);
   }
 
   async getUserScans(userId: string): Promise<Scan[]> {
-    return db.select().from(scans).where(eq(scans.userId, userId)).orderBy(desc(scans.uploadDate));
+    return Array.from(this.scans.values())
+      .filter(scan => scan.userId === userId)
+      .sort((a, b) => b.uploadDate.getTime() - a.uploadDate.getTime());
   }
 
   async updateScan(id: string, data: Partial<Scan>): Promise<Scan> {
-    const [scan] = await db.update(scans).set(data).where(eq(scans.id, id)).returning();
-    return scan;
+    const existingScan = this.scans.get(id);
+    if (!existingScan) {
+      throw new Error(`Scan with id ${id} not found`);
+    }
+    
+    const updatedScan: Scan = {
+      ...existingScan,
+      ...data,
+    };
+    
+    this.scans.set(id, updatedScan);
+    return updatedScan;
   }
 }
 
-export const storage = new DatabaseStorage();
+export const storage = new MemStorage();
