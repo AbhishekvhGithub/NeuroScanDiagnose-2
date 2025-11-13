@@ -9,9 +9,23 @@ interface MRIViewerProps {
   imageUrl: string;
   tumorDetected?: boolean;
   showOverlay?: boolean;
+  tumorLocation?: string;
+  tumorSize?: string;
+  features?: {
+    texture: number;
+    shape: number;
+    intensity: number;
+  };
 }
 
-export function MRIViewer({ imageUrl, tumorDetected = false, showOverlay = false }: MRIViewerProps) {
+export function MRIViewer({ 
+  imageUrl, 
+  tumorDetected = false, 
+  showOverlay = false,
+  tumorLocation,
+  tumorSize,
+  features
+}: MRIViewerProps) {
   const [zoom, setZoom] = useState(100);
   const [brightness, setBrightness] = useState(100);
   const [contrast, setContrast] = useState(100);
@@ -23,6 +37,34 @@ export function MRIViewer({ imageUrl, tumorDetected = false, showOverlay = false
     setContrast(100);
     setActiveTool(null);
   };
+
+  const getOverlayPosition = () => {
+    if (!tumorLocation) return { top: '33%', left: '50%' };
+    
+    const location = tumorLocation.toLowerCase();
+    let top = '40%';
+    let left = '50%';
+    
+    if (location.includes('right')) {
+      left = '60%';
+    } else if (location.includes('left')) {
+      left = '40%';
+    }
+    
+    if (location.includes('frontal')) {
+      top = '30%';
+    } else if (location.includes('temporal')) {
+      top = '45%';
+    } else if (location.includes('occipital')) {
+      top = '50%';
+    } else if (location.includes('parietal')) {
+      top = '35%';
+    }
+    
+    return { top, left };
+  };
+
+  const overlayPosition = getOverlayPosition();
 
   return (
     <div className="space-y-4">
@@ -87,10 +129,42 @@ export function MRIViewer({ imageUrl, tumorDetected = false, showOverlay = false
             data-testid="img-mri-scan"
           />
           {showOverlay && tumorDetected && (
-            <div
-              className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-24 h-24 border-4 border-destructive rounded-full bg-destructive/20"
+            <div 
+              className="absolute -translate-x-1/2 -translate-y-1/2"
+              style={{ 
+                top: overlayPosition.top, 
+                left: overlayPosition.left 
+              }}
               data-testid="overlay-tumor"
-            />
+            >
+              <div className="relative">
+                <div className="w-28 h-28 border-4 border-destructive rounded-full bg-destructive/20 animate-pulse" />
+                <div className="absolute -top-8 left-1/2 -translate-x-1/2 whitespace-nowrap">
+                  <Badge variant="destructive" className="text-xs font-semibold shadow-lg">
+                    Tumor Location
+                  </Badge>
+                </div>
+                {tumorSize && (
+                  <div className="absolute -bottom-8 left-1/2 -translate-x-1/2 whitespace-nowrap">
+                    <Badge variant="outline" className="bg-background/90 text-xs shadow-lg">
+                      Size: {tumorSize}
+                    </Badge>
+                  </div>
+                )}
+                {features && (
+                  <div className="absolute -right-32 top-0 space-y-1">
+                    <div className="bg-background/90 border border-border rounded-md p-2 text-xs shadow-lg">
+                      <div className="font-semibold mb-1 text-foreground">Features:</div>
+                      <div className="space-y-0.5 text-muted-foreground">
+                        <div>Texture: <span className="font-mono text-foreground">{features.texture || 0}%</span></div>
+                        <div>Shape: <span className="font-mono text-foreground">{features.shape || 0}%</span></div>
+                        <div>Intensity: <span className="font-mono text-foreground">{features.intensity || 0}%</span></div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
           )}
         </div>
       </Card>

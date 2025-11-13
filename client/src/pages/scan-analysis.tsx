@@ -19,6 +19,9 @@ export default function ScanAnalysis() {
   const { data: scan, isLoading, error } = useQuery<Scan>({
     queryKey: ["/api/scans", scanId],
     enabled: !!scanId,
+    refetchInterval: (query) => {
+      return query.state.data?.status === 'analyzing' ? 3000 : false;
+    },
   });
 
   if (isLoading) {
@@ -84,6 +87,9 @@ export default function ScanAnalysis() {
             imageUrl={scan.imageUrl}
             tumorDetected={!!scan.tumorDetected}
             showOverlay={true}
+            tumorLocation={scan.tumorLocation || undefined}
+            tumorSize={scan.tumorSize || undefined}
+            features={features}
           />
         </div>
 
