@@ -58,6 +58,7 @@ export default function ReportPage() {
     hospitalName: scan.hospitalName,
     scanDate: new Date(scan.uploadDate),
     radiologistName: "AI System",
+    imageUrl: scan.imageUrl,
     findings: scan.tumorDetected
       ? [
           `${scan.tumorType || "Tumor"} identified in ${scan.tumorLocation || "the brain"}`,
