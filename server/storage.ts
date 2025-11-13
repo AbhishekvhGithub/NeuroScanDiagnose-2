@@ -174,4 +174,154 @@ export class MemStorage implements IStorage {
   }
 }
 
-export const storage = new MemStorage();
+import { db } from "./db";
+import { users as usersTable, scans as scansTable, diagnosticReports as diagnosticReportsTable } from "@shared/schema";
+import { eq, desc } from "drizzle-orm";
+
+export class DatabaseStorage implements IStorage {
+  async getUser(id: string): Promise<User | undefined> {
+    const [user] = await db.select().from(usersTable).where(eq(usersTable.id, id));
+    return user || undefined;
+  }
+
+  async upsertUser(userData: UpsertUser): Promise<User> {
+    const existingUser = await this.getUser(userData.id!);
+    const now = new Date();
+    
+    const user: User = {
+      id: userData.id!,
+      email: userData.email ?? null,
+      firstName: userData.firstName ?? null,
+      lastName: userData.lastName ?? null,
+      profileImageUrl: userData.profileImageUrl ?? null,
+      phoneNumber: userData.phoneNumber ?? null,
+      password: userData.password ?? null,
+      createdAt: existingUser?.createdAt ?? now,
+      updatedAt: now,
+    };
+    
+    await db.insert(usersTable).values(user).onConflictDoUpdate({
+      target: usersTable.id,
+      set: { ...user, updatedAt: now }
+    });
+    
+    return user;
+  }
+
+  async updateUser(id: string, data: Partial<User>): Promise<User> {
+    const [updatedUser] = await db
+      .update(usersTable)
+      .set({ ...data, updatedAt: new Date() })
+      .where(eq(usersTable.id, id))
+      .returning();
+    
+    if (!updatedUser) {
+      throw new Error(`User with id ${id} not found`);
+    }
+    
+    return updatedUser;
+  }
+
+  async createScan(scanData: InsertScan): Promise<Scan> {
+    const [scan] = await db.insert(scansTable).values(scanData).returning();
+    return scan;
+  }
+
+  async getScan(id: string): Promise<Scan | undefined> {
+    const [scan] = await db.select().from(scansTable).where(eq(scansTable.id, id));
+    return scan || undefined;
+  }
+
+  async getUserScans(userId: string): Promise<Scan[]> {
+    const scans = await db
+      .select()
+      .from(scansTable)
+      .where(eq(scansTable.userId, userId))
+      .orderBy(desc(scansTable.uploadDate));
+    return scans;
+  }
+
+  async updateScan(id: string, data: Partial<Scan>): Promise<Scan> {
+    const [updatedScan] = await db
+      .update(scansTable)
+      .set(data)
+      .where(eq(scansTable.id, id))
+      .returning();
+    
+    if (!updatedScan) {
+      throw new Error(`Scan with id ${id} not found`);
+    }
+    
+    return updatedScan;
+  }
+
+  async createDiagnosticReport(reportData: Omit<InsertDiagnosticReport, 'version'> & { scanId: string }): Promise<DiagnosticReport> {
+    const existingReports = await db
+      .select()
+      .from(diagnosticReportsTable)
+      .where(eq(diagnosticReportsTable.scanId, reportData.scanId))
+      .orderBy(desc(diagnosticReportsTable.version));
+    
+    const version = existingReports.length > 0 ? existingReports[0].version + 1 : 1;
+    
+    const [report] = await db
+      .insert(diagnosticReportsTable)
+      .values({
+        ...reportData,
+        version,
+      })
+      .returning();
+    
+    return report;
+  }
+
+  async getDiagnosticReport(id: string): Promise<DiagnosticReport | undefined> {
+    const [report] = await db
+      .select()
+      .from(diagnosticReportsTable)
+      .where(eq(diagnosticReportsTable.id, id));
+    return report || undefined;
+  }
+
+  async getReportsByScan(scanId: string): Promise<DiagnosticReport[]> {
+    const reports = await db
+      .select()
+      .from(diagnosticReportsTable)
+      .where(eq(diagnosticReportsTable.scanId, scanId))
+      .orderBy(desc(diagnosticReportsTable.version));
+    return reports;
+  }
+
+  async getLatestReportByScan(scanId: string): Promise<DiagnosticReport | undefined> {
+    const [report] = await db
+      .select()
+      .from(diagnosticReportsTable)
+      .where(eq(diagnosticReportsTable.scanId, scanId))
+      .orderBy(desc(diagnosticReportsTable.version))
+      .limit(1);
+    return report || undefined;
+  }
+
+  async listUserReports(userId: string): Promise<DiagnosticReport[]> {
+    const reports = await db
+      .select({
+        id: diagnosticReportsTable.id,
+        scanId: diagnosticReportsTable.scanId,
+        version: diagnosticReportsTable.version,
+        title: diagnosticReportsTable.title,
+        summary: diagnosticReportsTable.summary,
+        generatedAt: diagnosticReportsTable.generatedAt,
+        generatedBy: diagnosticReportsTable.generatedBy,
+        filePath: diagnosticReportsTable.filePath,
+        metadata: diagnosticReportsTable.metadata,
+        notes: diagnosticReportsTable.notes,
+      })
+      .from(diagnosticReportsTable)
+      .innerJoin(scansTable, eq(diagnosticReportsTable.scanId, scansTable.id))
+      .where(eq(scansTable.userId, userId))
+      .orderBy(desc(diagnosticReportsTable.generatedAt));
+    return reports;
+  }
+}
+
+export const storage = new DatabaseStorage();

@@ -7,7 +7,8 @@ import bcrypt from "bcrypt";
 import { z } from "zod";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
-import { insertScanSchema } from "@shared/schema";
+import { insertScanSchema, insertDiagnosticReportSchema } from "@shared/schema";
+import { generatePDFReport, savePDFToFile } from "./pdfGenerator";
 
 // Configure multer for file uploads
 const upload = multer({
@@ -256,12 +257,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Create diagnostic report
-  app.post('/api/scans/:scanId/reports', isAuthenticated, async (req: any, res) => {
+  // Generate and save diagnostic report validation schema
+  const generateReportSchema = z.object({
+    title: z.string().optional(),
+    summary: z.string().optional(),
+    notes: z.string().optional(),
+    metadata: z.any().optional(),
+  });
+
+  // Generate and save diagnostic report for a scan
+  app.post('/api/scans/:scanId/reports/generate', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const { scanId } = req.params;
-      const { filePath, title, summary, notes, metadata } = req.body;
       
       const scan = await storage.getScan(scanId);
       if (!scan) {
@@ -272,24 +280,41 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(403).json({ message: "Forbidden" });
       }
 
-      if (!filePath) {
-        return res.status(400).json({ message: "File path is required" });
+      if (scan.status !== 'completed') {
+        return res.status(400).json({ message: "Scan analysis must be completed before generating report" });
       }
+
+      const validationResult = generateReportSchema.safeParse(req.body);
+      if (!validationResult.success) {
+        return res.status(400).json({ 
+          message: "Invalid report data", 
+          errors: validationResult.error.errors 
+        });
+      }
+
+      const { title, summary, notes, metadata } = validationResult.data;
+
+      const { buffer, filename } = await generatePDFReport(scan);
+      const filePath = await savePDFToFile(scanId, buffer, filename);
 
       const report = await storage.createDiagnosticReport({
         scanId,
         filePath,
-        title: title || null,
+        title: title || `Diagnostic Report - ${scan.patientName}`,
         summary: summary || null,
         notes: notes || null,
         metadata: metadata || null,
         generatedBy: userId,
       });
 
+      await storage.updateScan(scanId, {
+        reportGenerated: new Date(),
+      });
+
       res.status(201).json(report);
     } catch (error) {
-      console.error("Error creating diagnostic report:", error);
-      res.status(500).json({ message: "Failed to create diagnostic report" });
+      console.error("Error generating diagnostic report:", error);
+      res.status(500).json({ message: "Failed to generate diagnostic report" });
     }
   });
 
