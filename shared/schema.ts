@@ -47,6 +47,22 @@ export const scans = pgTable("scans", {
   reportGenerated: timestamp("report_generated"),
 });
 
+export const diagnosticReports = pgTable("diagnostic_reports", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  scanId: varchar("scan_id").notNull().references(() => scans.id),
+  version: integer("version").notNull(),
+  title: text("title"),
+  summary: text("summary"),
+  generatedAt: timestamp("generated_at").notNull().defaultNow(),
+  generatedBy: varchar("generated_by").references(() => users.id),
+  filePath: text("file_path").notNull(),
+  metadata: jsonb("metadata"),
+  notes: text("notes"),
+}, (table) => [
+  index("IDX_diagnostic_reports_scan_id").on(table.scanId),
+  index("IDX_diagnostic_reports_scan_version").on(table.scanId, table.version),
+]);
+
 export const insertScanSchema = createInsertSchema(scans).omit({
   id: true,
   uploadDate: true,
@@ -56,7 +72,17 @@ export const insertScanSchema = createInsertSchema(scans).omit({
   patientPhoneNumber: z.string().min(1, "Patient phone number is required"),
 });
 
+export const insertDiagnosticReportSchema = createInsertSchema(diagnosticReports).omit({
+  id: true,
+  generatedAt: true,
+}).extend({
+  summary: z.string().optional(),
+  notes: z.string().optional(),
+});
+
 export type UpsertUser = typeof users.$inferInsert;
 export type User = typeof users.$inferSelect;
 export type InsertScan = z.infer<typeof insertScanSchema>;
 export type Scan = typeof scans.$inferSelect;
+export type InsertDiagnosticReport = z.infer<typeof insertDiagnosticReportSchema>;
+export type DiagnosticReport = typeof diagnosticReports.$inferSelect;
