@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Download, Share2, Archive, Calendar, User, FileText } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
+import { TumorVisualization } from "@/components/tumor-visualization";
 
 interface ReportViewProps {
   reportId: string;
@@ -17,6 +18,11 @@ interface ReportViewProps {
   diagnosis: string;
   recommendations: string[];
   imageUrl?: string;
+  tumorDetected?: boolean;
+  tumorType?: string;
+  tumorLocation?: string;
+  tumorSize?: string;
+  confidence?: number;
   onDownload?: () => void;
 }
 
@@ -33,6 +39,11 @@ export function ReportView({
   diagnosis,
   recommendations,
   imageUrl,
+  tumorDetected = false,
+  tumorType,
+  tumorLocation,
+  tumorSize,
+  confidence,
   onDownload,
 }: ReportViewProps) {
   return (
@@ -108,17 +119,14 @@ export function ReportView({
 
           {imageUrl && (
             <>
-              <div className="space-y-3">
-                <h3 className="font-semibold">MRI Scan Image</h3>
-                <div className="rounded-md overflow-hidden border bg-muted">
-                  <img 
-                    src={imageUrl} 
-                    alt="MRI Scan" 
-                    className="w-full h-auto object-contain max-h-[500px]"
-                    data-testid="img-mri-scan"
-                  />
-                </div>
-              </div>
+              <TumorVisualization
+                imageUrl={imageUrl}
+                tumorDetected={tumorDetected}
+                tumorType={tumorType}
+                tumorLocation={tumorLocation}
+                tumorSize={tumorSize}
+                confidence={confidence}
+              />
 
               <Separator />
             </>

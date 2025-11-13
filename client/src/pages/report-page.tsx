@@ -58,6 +58,11 @@ export default function ReportPage() {
     scanDate: new Date(scan.uploadDate),
     radiologistName: "AI System",
     imageUrl: scan.imageUrl,
+    tumorDetected: !!scan.tumorDetected,
+    tumorType: scan.tumorType || undefined,
+    tumorLocation: scan.tumorLocation || undefined,
+    tumorSize: scan.tumorSize || undefined,
+    confidence: scan.confidence || undefined,
     findings: scan.tumorDetected
       ? [
           `${scan.tumorType || "Tumor"} identified in ${scan.tumorLocation || "the brain"}`,

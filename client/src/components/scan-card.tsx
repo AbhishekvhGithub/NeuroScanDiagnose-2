@@ -1,7 +1,7 @@
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Eye, Download, Calendar, User, Building2, Phone } from "lucide-react";
+import { Eye, Download, Calendar, User, Building2, Phone, AlertTriangle } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 
 interface ScanCardProps {
@@ -13,7 +13,10 @@ interface ScanCardProps {
   hospitalName?: string;
   uploadDate: Date;
   status: "pending" | "analyzing" | "completed" | "error";
+  imageUrl?: string;
+  tumorDetected?: boolean;
   tumorType?: string;
+  tumorLocation?: string;
   confidence?: number;
   onView: (id: string) => void;
   onDownload: (id: string) => void;
@@ -28,7 +31,10 @@ export function ScanCard({
   hospitalName,
   uploadDate,
   status,
+  imageUrl,
+  tumorDetected,
   tumorType,
+  tumorLocation,
   confidence,
   onView,
   onDownload,
@@ -83,6 +89,32 @@ export function ScanCard({
         {getStatusBadge()}
       </CardHeader>
       <CardContent className="space-y-4">
+        {imageUrl && status === "completed" && (
+          <div className="relative rounded-md overflow-hidden border bg-muted">
+            <img 
+              src={imageUrl} 
+              alt="MRI Scan Preview" 
+              className="w-full h-32 object-cover"
+              data-testid={`img-scan-preview-${id}`}
+            />
+            {tumorDetected && (
+              <div className="absolute top-2 right-2">
+                <Badge variant="destructive" className="gap-1">
+                  <AlertTriangle className="h-3 w-3" />
+                  Tumor Detected
+                </Badge>
+              </div>
+            )}
+            {!tumorDetected && (
+              <div className="absolute top-2 right-2">
+                <Badge className="bg-green-500 text-white">
+                  No Tumor
+                </Badge>
+              </div>
+            )}
+          </div>
+        )}
+
         <div className="space-y-2">
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
             <Calendar className="h-4 w-4" />
@@ -101,8 +133,8 @@ export function ScanCard({
         </div>
 
         {status === "completed" && tumorType && (
-          <div className="flex items-center justify-between gap-4">
-            <div className="flex items-center gap-2">
+          <div className="flex flex-col gap-2">
+            <div className="flex items-center gap-2 flex-wrap">
               {getTumorBadge()}
               {confidence !== undefined && (
                 <span className="text-sm text-muted-foreground font-mono" data-testid={`text-confidence-${id}`}>
@@ -110,6 +142,11 @@ export function ScanCard({
                 </span>
               )}
             </div>
+            {tumorLocation && (
+              <p className="text-sm text-muted-foreground" data-testid={`text-location-${id}`}>
+                Location: {tumorLocation}
+              </p>
+            )}
           </div>
         )}
 
