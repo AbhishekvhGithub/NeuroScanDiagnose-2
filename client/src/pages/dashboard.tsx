@@ -42,11 +42,30 @@ export default function Dashboard() {
   });
 
   const uploadMutation = useMutation({
-    mutationFn: async ({ file, patientId, patientName, hospitalName }: { file: File; patientId: string; patientName: string; hospitalName: string }) => {
+    mutationFn: async ({ 
+      file, 
+      patientId, 
+      patientName, 
+      patientAddress, 
+      patientPhoneNumber, 
+      paymentMethod, 
+      hospitalName 
+    }: { 
+      file: File; 
+      patientId: string; 
+      patientName: string; 
+      patientAddress: string;
+      patientPhoneNumber: string;
+      paymentMethod: string;
+      hospitalName: string;
+    }) => {
       const formData = new FormData();
       formData.append('scan', file);
       formData.append('patientId', patientId);
       formData.append('patientName', patientName);
+      formData.append('patientAddress', patientAddress);
+      formData.append('patientPhoneNumber', patientPhoneNumber);
+      formData.append('paymentMethod', paymentMethod);
       formData.append('hospitalName', hospitalName);
 
       const response = await fetch('/api/scans/upload', {
@@ -92,9 +111,24 @@ export default function Dashboard() {
     setUploadDialogOpen(true);
   };
 
-  const handleConfirmUpload = (patientId: string, patientName: string, hospitalName: string) => {
+  const handleConfirmUpload = (
+    patientId: string, 
+    patientName: string, 
+    patientAddress: string,
+    patientPhoneNumber: string,
+    paymentMethod: string,
+    hospitalName: string
+  ) => {
     if (pendingFile) {
-      uploadMutation.mutate({ file: pendingFile, patientId, patientName, hospitalName });
+      uploadMutation.mutate({ 
+        file: pendingFile, 
+        patientId, 
+        patientName, 
+        patientAddress,
+        patientPhoneNumber,
+        paymentMethod,
+        hospitalName 
+      });
       setPendingFile(null);
     }
   };
@@ -212,6 +246,9 @@ export default function Dashboard() {
                 id={scan.id!}
                 patientId={scan.patientId}
                 patientName={scan.patientName}
+                patientAddress={scan.patientAddress}
+                patientPhoneNumber={scan.patientPhoneNumber}
+                paymentMethod={scan.paymentMethod}
                 hospitalName={scan.hospitalName}
                 uploadDate={new Date(scan.uploadDate)}
                 status={scan.status as any}

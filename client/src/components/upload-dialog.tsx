@@ -10,25 +10,45 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 interface UploadDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   file: File | null;
-  onConfirm: (patientId: string, patientName: string, hospitalName: string) => void;
+  onConfirm: (
+    patientId: string,
+    patientName: string,
+    patientAddress: string,
+    patientPhoneNumber: string,
+    paymentMethod: string,
+    hospitalName: string
+  ) => void;
 }
 
 export function UploadDialog({ open, onOpenChange, file, onConfirm }: UploadDialogProps) {
   const [patientId, setPatientId] = useState("");
   const [patientName, setPatientName] = useState("");
+  const [patientAddress, setPatientAddress] = useState("");
+  const [patientPhoneNumber, setPatientPhoneNumber] = useState("");
+  const [paymentMethod, setPaymentMethod] = useState("");
   const [hospitalName, setHospitalName] = useState("");
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (patientId && patientName && hospitalName) {
-      onConfirm(patientId, patientName, hospitalName);
+    if (patientId && patientName && patientAddress && patientPhoneNumber && paymentMethod && hospitalName) {
+      onConfirm(patientId, patientName, patientAddress, patientPhoneNumber, paymentMethod, hospitalName);
       setPatientId("");
       setPatientName("");
+      setPatientAddress("");
+      setPatientPhoneNumber("");
+      setPaymentMethod("");
       setHospitalName("");
       onOpenChange(false);
     }
@@ -68,6 +88,43 @@ export function UploadDialog({ open, onOpenChange, file, onConfirm }: UploadDial
               />
             </div>
             <div className="grid gap-2">
+              <Label htmlFor="patientPhoneNumber">Patient Phone Number</Label>
+              <Input
+                id="patientPhoneNumber"
+                placeholder="+1 (555) 123-4567"
+                value={patientPhoneNumber}
+                onChange={(e) => setPatientPhoneNumber(e.target.value)}
+                required
+                data-testid="input-patient-phone"
+              />
+            </div>
+            <div className="grid gap-2">
+              <Label htmlFor="patientAddress">Patient Address</Label>
+              <Input
+                id="patientAddress"
+                placeholder="123 Main St, City, State ZIP"
+                value={patientAddress}
+                onChange={(e) => setPatientAddress(e.target.value)}
+                required
+                data-testid="input-patient-address"
+              />
+            </div>
+            <div className="grid gap-2">
+              <Label htmlFor="paymentMethod">Payment Method</Label>
+              <Select value={paymentMethod} onValueChange={setPaymentMethod} required>
+                <SelectTrigger id="paymentMethod" data-testid="select-payment-method">
+                  <SelectValue placeholder="Select payment method" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="insurance">Insurance</SelectItem>
+                  <SelectItem value="self_pay">Self Pay</SelectItem>
+                  <SelectItem value="medicare">Medicare</SelectItem>
+                  <SelectItem value="medicaid">Medicaid</SelectItem>
+                  <SelectItem value="other">Other</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="grid gap-2">
               <Label htmlFor="hospitalName">Hospital Name</Label>
               <Input
                 id="hospitalName"
@@ -95,7 +152,7 @@ export function UploadDialog({ open, onOpenChange, file, onConfirm }: UploadDial
             </Button>
             <Button
               type="submit"
-              disabled={!patientId || !patientName || !hospitalName}
+              disabled={!patientId || !patientName || !patientAddress || !patientPhoneNumber || !paymentMethod || !hospitalName}
               data-testid="button-confirm-upload"
             >
               Upload Scan

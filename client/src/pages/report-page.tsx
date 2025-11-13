@@ -3,33 +3,78 @@ import { ReportView } from "@/components/report-view";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
 import { useLocation } from "wouter";
+import { useQuery } from "@tanstack/react-query";
+import type { Scan } from "@shared/schema";
+import { generatePatientReport } from "@/lib/pdfGenerator";
 
 export default function ReportPage() {
   const [, params] = useRoute("/report/:id");
   const [, setLocation] = useLocation();
   const scanId = params?.id;
 
-  // TODO: Remove mock data when implementing real backend
-  const mockReportData = {
-    reportId: `RPT-2024-${scanId}`,
-    patientName: "John Doe",
-    patientId: "PT-2024-001",
-    scanDate: new Date(),
-    radiologistName: "Sarah Johnson",
-    findings: [
-      "Hyperdense lesion identified in the right frontal lobe measuring approximately 24 × 18 mm",
-      "Mass effect with midline shift of 3mm to the left",
-      "Perilesional edema present, extending into surrounding white matter",
-      "No evidence of hemorrhage or calcification within the lesion",
-    ],
-    diagnosis:
-      "The imaging findings are consistent with a malignant glioblastoma in the right frontal lobe. The lesion demonstrates irregular margins and significant mass effect, characteristics typically associated with high-grade gliomas.",
-    recommendations: [
-      "Immediate neurosurgical consultation for evaluation and management",
-      "MRI with contrast for better tissue characterization",
-      "Biopsy recommended for histopathological confirmation",
-      "Follow-up imaging in 2-3 weeks to monitor progression",
-    ],
+  const { data: scan, isLoading, error } = useQuery<Scan>({
+    queryKey: ["/api/scans", scanId],
+    queryFn: async () => {
+      const response = await fetch(`/api/scans/${scanId}`);
+      if (!response.ok) {
+        throw new Error('Failed to fetch scan');
+      }
+      return response.json();
+    },
+    enabled: !!scanId,
+  });
+
+  const handleDownload = () => {
+    if (scan) {
+      generatePatientReport(scan);
+    }
+  };
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="text-muted-foreground">Loading report...</div>
+      </div>
+    );
+  }
+
+  if (error || !scan) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="text-destructive">
+          {error ? 'Failed to load scan data' : 'Scan not found'}
+        </div>
+      </div>
+    );
+  }
+
+  const reportData = {
+    reportId: `RPT-${scan.id}`,
+    patientName: scan.patientName,
+    patientId: scan.patientId,
+    patientAddress: scan.patientAddress,
+    patientPhoneNumber: scan.patientPhoneNumber,
+    paymentMethod: scan.paymentMethod,
+    hospitalName: scan.hospitalName,
+    scanDate: new Date(scan.uploadDate),
+    radiologistName: "AI System",
+    findings: scan.tumorDetected
+      ? [
+          `${scan.tumorType || "Tumor"} identified in ${scan.tumorLocation || "the brain"}`,
+          `Lesion size: ${scan.tumorSize || "Not specified"}`,
+          `Detection confidence: ${scan.confidence || 0}%`,
+        ]
+      : ["No tumor detected in the scan"],
+    diagnosis: scan.tumorDetected
+      ? `The imaging findings indicate a ${scan.tumorType || "tumor"} with ${scan.confidence || 0}% confidence. Further medical evaluation is recommended.`
+      : "No significant abnormalities detected in the brain scan.",
+    recommendations: scan.tumorDetected
+      ? [
+          "Consult with a neurologist for further evaluation",
+          "Consider additional imaging studies for confirmation",
+          "Follow treatment plan as prescribed by physician",
+        ]
+      : ["Continue regular health monitoring", "Maintain healthy lifestyle"],
   };
 
   return (
@@ -53,7 +98,7 @@ export default function ReportPage() {
         </div>
       </div>
 
-      <ReportView {...mockReportData} />
+      <ReportView {...reportData} onDownload={handleDownload} />
     </div>
   );
 }
