@@ -24,9 +24,9 @@ export default function ReportPage() {
     enabled: !!scanId,
   });
 
-  const handleDownload = () => {
+  const handleDownload = async () => {
     if (scan) {
-      generatePatientReport(scan);
+      await generatePatientReport(scan);
     }
   };
 

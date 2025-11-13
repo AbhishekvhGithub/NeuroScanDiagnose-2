@@ -132,14 +132,22 @@ export default function Dashboard() {
     setLocation(`/scan/${id}`);
   };
 
-  const handleDownloadReport = (id: string) => {
+  const handleDownloadReport = async (id: string) => {
     const scan = scans.find(s => s.id === id);
     if (scan) {
-      generatePatientReport(scan);
-      toast({
-        title: "Report Downloaded",
-        description: `Report for ${scan.patientName} has been downloaded`,
-      });
+      try {
+        await generatePatientReport(scan);
+        toast({
+          title: "Report Downloaded",
+          description: `Report for ${scan.patientName} has been downloaded`,
+        });
+      } catch (error) {
+        toast({
+          title: "Error",
+          description: "Failed to generate report",
+          variant: "destructive",
+        });
+      }
     }
   };
 

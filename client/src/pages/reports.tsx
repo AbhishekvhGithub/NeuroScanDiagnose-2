@@ -29,8 +29,8 @@ export default function ReportsPage() {
     setLocation(`/report/${id}`);
   };
 
-  const handleDownloadPDF = (scan: Scan) => {
-    generatePatientReport(scan);
+  const handleDownloadPDF = async (scan: Scan) => {
+    await generatePatientReport(scan);
   };
 
   if (isLoading) {
