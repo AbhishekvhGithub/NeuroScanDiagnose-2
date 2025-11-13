@@ -8,25 +8,47 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ArrowLeft, FileText } from "lucide-react";
 import { useLocation } from "wouter";
+import { useQuery } from "@tanstack/react-query";
+import type { Scan } from "@shared/schema";
 
 export default function ScanAnalysis() {
   const [, params] = useRoute("/scan/:id");
   const [, setLocation] = useLocation();
   const scanId = params?.id;
 
-  // TODO: Remove mock data when implementing real backend
-  const mockScanData = {
-    imageUrl: "https://via.placeholder.com/512x512/1a1a1a/ffffff?text=MRI+Scan",
-    tumorDetected: true,
-    tumorType: "Malignant Glioblastoma",
-    confidence: 92,
-    tumorSize: "24 × 18 mm",
-    tumorLocation: "Right Frontal Lobe",
-    features: {
-      texture: 87,
-      shape: 78,
-      intensity: 91,
-    },
+  const { data: scan, isLoading, error } = useQuery<Scan>({
+    queryKey: ["/api/scans", scanId],
+    enabled: !!scanId,
+  });
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center h-[calc(100vh-200px)]">
+        <div className="text-center">
+          <div className="text-lg font-semibold mb-2">Loading scan...</div>
+          <div className="text-sm text-muted-foreground">Please wait</div>
+        </div>
+      </div>
+    );
+  }
+
+  if (error || !scan) {
+    return (
+      <div className="flex items-center justify-center h-[calc(100vh-200px)]">
+        <div className="text-center">
+          <div className="text-lg font-semibold mb-2 text-destructive">Scan not found</div>
+          <Button onClick={() => setLocation("/")} className="mt-4" data-testid="button-back-to-dashboard">
+            Back to Dashboard
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  const features = (scan.analysisData as any)?.features || {
+    texture: 0,
+    shape: 0,
+    intensity: 0,
   };
 
   return (
@@ -59,20 +81,20 @@ export default function ScanAnalysis() {
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="lg:col-span-2">
           <MRIViewer
-            imageUrl={mockScanData.imageUrl}
-            tumorDetected={mockScanData.tumorDetected}
+            imageUrl={scan.imageUrl}
+            tumorDetected={!!scan.tumorDetected}
             showOverlay={true}
           />
         </div>
 
         <div>
           <AnalysisResults
-            tumorDetected={mockScanData.tumorDetected}
-            tumorType={mockScanData.tumorType}
-            confidence={mockScanData.confidence}
-            tumorSize={mockScanData.tumorSize}
-            tumorLocation={mockScanData.tumorLocation}
-            features={mockScanData.features}
+            tumorDetected={!!scan.tumorDetected}
+            tumorType={scan.tumorType || "N/A"}
+            confidence={scan.confidence || 0}
+            tumorSize={scan.tumorSize || "N/A"}
+            tumorLocation={scan.tumorLocation || "N/A"}
+            features={features}
           />
         </div>
       </div>
@@ -103,9 +125,9 @@ export default function ScanAnalysis() {
         </TabsList>
         <TabsContent value="features" className="mt-6">
           <FeatureExtractionInfo
-            texture={mockScanData.features.texture}
-            shape={mockScanData.features.shape}
-            intensity={mockScanData.features.intensity}
+            texture={features.texture}
+            shape={features.shape}
+            intensity={features.intensity}
           />
         </TabsContent>
         <TabsContent value="preprocessing" className="mt-6">
