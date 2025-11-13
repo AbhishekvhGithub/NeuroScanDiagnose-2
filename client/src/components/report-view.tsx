@@ -10,7 +10,6 @@ interface ReportViewProps {
   patientId: string;
   patientAddress?: string;
   patientPhoneNumber?: string;
-  paymentMethod?: string;
   hospitalName?: string;
   scanDate: Date;
   radiologistName: string;
@@ -27,7 +26,6 @@ export function ReportView({
   patientId,
   patientAddress,
   patientPhoneNumber,
-  paymentMethod,
   hospitalName,
   scanDate,
   radiologistName,
@@ -91,11 +89,6 @@ export function ReportView({
               {hospitalName && (
                 <p className="text-sm text-muted-foreground" data-testid="text-hospital-name">
                   {hospitalName}
-                </p>
-              )}
-              {paymentMethod && (
-                <p className="text-sm text-muted-foreground" data-testid="text-payment-method">
-                  Payment: {paymentMethod.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase())}
                 </p>
               )}
             </div>

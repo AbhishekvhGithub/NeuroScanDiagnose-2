@@ -12,7 +12,6 @@ import {
   Building2, 
   Phone,
   MapPin,
-  CreditCard,
   Eye,
   Download,
   AlertCircle,
@@ -121,16 +120,6 @@ export default function CasesPage() {
                       <p className="text-sm font-medium">Hospital</p>
                       <p className="text-sm text-muted-foreground truncate" data-testid={`text-hospital-${scan.id}`}>
                         {scan.hospitalName}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-start gap-2">
-                    <CreditCard className="h-4 w-4 text-muted-foreground mt-0.5" />
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium">Payment</p>
-                      <p className="text-sm text-muted-foreground capitalize" data-testid={`text-payment-${scan.id}`}>
-                        {scan.paymentMethod.replace('_', ' ')}
                       </p>
                     </div>
                   </div>

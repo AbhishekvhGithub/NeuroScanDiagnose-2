@@ -1,7 +1,7 @@
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Eye, Download, Calendar, User, Building2, Phone, CreditCard } from "lucide-react";
+import { Eye, Download, Calendar, User, Building2, Phone } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 
 interface ScanCardProps {
@@ -10,7 +10,6 @@ interface ScanCardProps {
   patientName: string;
   patientAddress?: string;
   patientPhoneNumber?: string;
-  paymentMethod?: string;
   hospitalName?: string;
   uploadDate: Date;
   status: "pending" | "analyzing" | "completed" | "error";
@@ -26,7 +25,6 @@ export function ScanCard({
   patientName,
   patientAddress,
   patientPhoneNumber,
-  paymentMethod,
   hospitalName,
   uploadDate,
   status,
@@ -98,14 +96,6 @@ export function ScanCard({
               <span data-testid={`text-phone-${id}`}>
                 {patientPhoneNumber}
               </span>
-            </div>
-          )}
-          {paymentMethod && (
-            <div className="flex items-center gap-2 text-sm">
-              <CreditCard className="h-4 w-4 text-muted-foreground" />
-              <Badge variant="outline" data-testid={`badge-payment-${id}`}>
-                {paymentMethod.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase())}
-              </Badge>
             </div>
           )}
         </div>

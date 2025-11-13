@@ -153,7 +153,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
         patientName: req.body.patientName,
         patientAddress: req.body.patientAddress,
         patientPhoneNumber: req.body.patientPhoneNumber,
-        paymentMethod: req.body.paymentMethod,
         hospitalName: req.body.hospitalName,
         imageUrl: `/uploads/${file.filename}`,
         status: 'analyzing',

@@ -72,7 +72,6 @@ export class MemStorage implements IStorage {
       patientName: scanData.patientName,
       patientAddress: scanData.patientAddress,
       patientPhoneNumber: scanData.patientPhoneNumber,
-      paymentMethod: scanData.paymentMethod,
       hospitalName: scanData.hospitalName,
       uploadDate: now,
       imageUrl: scanData.imageUrl,

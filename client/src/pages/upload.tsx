@@ -22,7 +22,6 @@ export default function UploadPage() {
       patientName: string;
       patientAddress: string;
       patientPhoneNumber: string;
-      paymentMethod: string;
       hospitalName: string;
     }) => {
       const formData = new FormData();
@@ -31,7 +30,6 @@ export default function UploadPage() {
       formData.append('patientName', data.patientName);
       formData.append('patientAddress', data.patientAddress);
       formData.append('patientPhoneNumber', data.patientPhoneNumber);
-      formData.append('paymentMethod', data.paymentMethod);
       formData.append('hospitalName', data.hospitalName);
 
       const response = await fetch('/api/scans/upload', {
@@ -74,7 +72,6 @@ export default function UploadPage() {
     patientName: string,
     patientAddress: string,
     patientPhoneNumber: string,
-    paymentMethod: string,
     hospitalName: string
   ) => {
     if (selectedFile) {
@@ -84,7 +81,6 @@ export default function UploadPage() {
         patientName,
         patientAddress,
         patientPhoneNumber,
-        paymentMethod,
         hospitalName,
       });
     }
@@ -109,7 +105,7 @@ export default function UploadPage() {
           </CardHeader>
           <CardContent>
             <CardDescription>
-              Enter complete patient details including ID, name, contact information, and payment method
+              Enter complete patient details including ID, name, and contact information
             </CardDescription>
           </CardContent>
         </Card>

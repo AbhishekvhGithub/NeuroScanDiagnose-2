@@ -10,13 +10,6 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 
 interface UploadDialogProps {
   open: boolean;
@@ -27,7 +20,6 @@ interface UploadDialogProps {
     patientName: string,
     patientAddress: string,
     patientPhoneNumber: string,
-    paymentMethod: string,
     hospitalName: string
   ) => void;
 }
@@ -37,18 +29,16 @@ export function UploadDialog({ open, onOpenChange, file, onConfirm }: UploadDial
   const [patientName, setPatientName] = useState("");
   const [patientAddress, setPatientAddress] = useState("");
   const [patientPhoneNumber, setPatientPhoneNumber] = useState("");
-  const [paymentMethod, setPaymentMethod] = useState("");
   const [hospitalName, setHospitalName] = useState("");
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (patientId && patientName && patientAddress && patientPhoneNumber && paymentMethod && hospitalName) {
-      onConfirm(patientId, patientName, patientAddress, patientPhoneNumber, paymentMethod, hospitalName);
+    if (patientId && patientName && patientAddress && patientPhoneNumber && hospitalName) {
+      onConfirm(patientId, patientName, patientAddress, patientPhoneNumber, hospitalName);
       setPatientId("");
       setPatientName("");
       setPatientAddress("");
       setPatientPhoneNumber("");
-      setPaymentMethod("");
       setHospitalName("");
       onOpenChange(false);
     }
@@ -110,21 +100,6 @@ export function UploadDialog({ open, onOpenChange, file, onConfirm }: UploadDial
               />
             </div>
             <div className="grid gap-2">
-              <Label htmlFor="paymentMethod">Payment Method</Label>
-              <Select value={paymentMethod} onValueChange={setPaymentMethod} required>
-                <SelectTrigger id="paymentMethod" data-testid="select-payment-method">
-                  <SelectValue placeholder="Select payment method" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="insurance">Insurance</SelectItem>
-                  <SelectItem value="self_pay">Self Pay</SelectItem>
-                  <SelectItem value="medicare">Medicare</SelectItem>
-                  <SelectItem value="medicaid">Medicaid</SelectItem>
-                  <SelectItem value="other">Other</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="grid gap-2">
               <Label htmlFor="hospitalName">Hospital Name</Label>
               <Input
                 id="hospitalName"
@@ -152,7 +127,7 @@ export function UploadDialog({ open, onOpenChange, file, onConfirm }: UploadDial
             </Button>
             <Button
               type="submit"
-              disabled={!patientId || !patientName || !patientAddress || !patientPhoneNumber || !paymentMethod || !hospitalName}
+              disabled={!patientId || !patientName || !patientAddress || !patientPhoneNumber || !hospitalName}
               data-testid="button-confirm-upload"
             >
               Upload Scan

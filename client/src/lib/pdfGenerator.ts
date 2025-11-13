@@ -22,7 +22,6 @@ export function generatePatientReport(scan: Scan) {
   doc.text(`Phone: ${scan.patientPhoneNumber}`, 20, 70);
   doc.text(`Address: ${scan.patientAddress}`, 20, 75);
   doc.text(`Hospital: ${scan.hospitalName}`, 20, 80);
-  doc.text(`Payment Method: ${scan.paymentMethod.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase())}`, 20, 85);
   doc.text(`Scan Date: ${new Date(scan.uploadDate).toLocaleDateString()}`, 20, 90);
   
   // Detection Results

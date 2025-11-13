@@ -54,7 +54,6 @@ export default function ReportPage() {
     patientId: scan.patientId,
     patientAddress: scan.patientAddress,
     patientPhoneNumber: scan.patientPhoneNumber,
-    paymentMethod: scan.paymentMethod,
     hospitalName: scan.hospitalName,
     scanDate: new Date(scan.uploadDate),
     radiologistName: "AI System",

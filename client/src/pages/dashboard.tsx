@@ -48,7 +48,6 @@ export default function Dashboard() {
       patientName, 
       patientAddress, 
       patientPhoneNumber, 
-      paymentMethod, 
       hospitalName 
     }: { 
       file: File; 
@@ -56,7 +55,6 @@ export default function Dashboard() {
       patientName: string; 
       patientAddress: string;
       patientPhoneNumber: string;
-      paymentMethod: string;
       hospitalName: string;
     }) => {
       const formData = new FormData();
@@ -65,7 +63,6 @@ export default function Dashboard() {
       formData.append('patientName', patientName);
       formData.append('patientAddress', patientAddress);
       formData.append('patientPhoneNumber', patientPhoneNumber);
-      formData.append('paymentMethod', paymentMethod);
       formData.append('hospitalName', hospitalName);
 
       const response = await fetch('/api/scans/upload', {
@@ -116,7 +113,6 @@ export default function Dashboard() {
     patientName: string, 
     patientAddress: string,
     patientPhoneNumber: string,
-    paymentMethod: string,
     hospitalName: string
   ) => {
     if (pendingFile) {
@@ -126,7 +122,6 @@ export default function Dashboard() {
         patientName, 
         patientAddress,
         patientPhoneNumber,
-        paymentMethod,
         hospitalName 
       });
       setPendingFile(null);
@@ -256,7 +251,6 @@ export default function Dashboard() {
                 patientName={scan.patientName}
                 patientAddress={scan.patientAddress}
                 patientPhoneNumber={scan.patientPhoneNumber}
-                paymentMethod={scan.paymentMethod}
                 hospitalName={scan.hospitalName}
                 uploadDate={new Date(scan.uploadDate)}
                 status={scan.status as any}

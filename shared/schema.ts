@@ -34,7 +34,6 @@ export const scans = pgTable("scans", {
   patientName: text("patient_name").notNull(),
   patientAddress: text("patient_address").notNull(),
   patientPhoneNumber: text("patient_phone_number").notNull(),
-  paymentMethod: text("payment_method").notNull(),
   hospitalName: text("hospital_name").notNull(),
   uploadDate: timestamp("upload_date").notNull().defaultNow(),
   imageUrl: text("image_url").notNull(),
@@ -48,14 +47,6 @@ export const scans = pgTable("scans", {
   reportGenerated: timestamp("report_generated"),
 });
 
-export const paymentMethodEnum = z.enum([
-  "insurance",
-  "self_pay",
-  "medicare",
-  "medicaid",
-  "other"
-]);
-
 export const insertScanSchema = createInsertSchema(scans).omit({
   id: true,
   uploadDate: true,
@@ -63,11 +54,9 @@ export const insertScanSchema = createInsertSchema(scans).omit({
 }).extend({
   patientAddress: z.string().min(1, "Patient address is required"),
   patientPhoneNumber: z.string().min(1, "Patient phone number is required"),
-  paymentMethod: paymentMethodEnum,
 });
 
 export type UpsertUser = typeof users.$inferInsert;
 export type User = typeof users.$inferSelect;
 export type InsertScan = z.infer<typeof insertScanSchema>;
 export type Scan = typeof scans.$inferSelect;
-export type PaymentMethod = z.infer<typeof paymentMethodEnum>;
