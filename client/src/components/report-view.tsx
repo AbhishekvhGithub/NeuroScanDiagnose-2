@@ -8,22 +8,26 @@ interface ReportViewProps {
   reportId: string;
   patientName: string;
   patientId: string;
+  hospitalName?: string;
   scanDate: Date;
   radiologistName: string;
   findings: string[];
   diagnosis: string;
   recommendations: string[];
+  onDownload?: () => void;
 }
 
 export function ReportView({
   reportId,
   patientName,
   patientId,
+  hospitalName,
   scanDate,
   radiologistName,
   findings,
   diagnosis,
   recommendations,
+  onDownload,
 }: ReportViewProps) {
   return (
     <div className="space-y-6">
@@ -40,7 +44,7 @@ export function ReportView({
               </p>
             </div>
             <div className="flex gap-2">
-              <Button size="sm" data-testid="button-download-pdf">
+              <Button size="sm" onClick={onDownload} data-testid="button-download-pdf">
                 <Download className="h-4 w-4 mr-2" />
                 PDF
               </Button>
@@ -66,6 +70,11 @@ export function ReportView({
               <p className="text-sm text-muted-foreground font-mono" data-testid="text-patient-id">
                 {patientId}
               </p>
+              {hospitalName && (
+                <p className="text-sm text-muted-foreground" data-testid="text-hospital-name">
+                  {hospitalName}
+                </p>
+              )}
             </div>
 
             <div className="space-y-1">

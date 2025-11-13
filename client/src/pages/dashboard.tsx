@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { UploadZone } from "@/components/upload-zone";
+import { UploadDialog } from "@/components/upload-dialog";
 import { ScanCard } from "@/components/scan-card";
 import { Button } from "@/components/ui/button";
 import { Activity, Upload as UploadIcon, FolderOpen, TrendingUp } from "lucide-react";
@@ -10,12 +11,15 @@ import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 import { isUnauthorizedError } from "@/lib/authUtils";
+import { generatePatientReport } from "@/lib/pdfGenerator";
 import type { Scan } from "@shared/schema";
 
 export default function Dashboard() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
   const { user, isAuthenticated, isLoading: authLoading } = useAuth();
+  const [pendingFile, setPendingFile] = useState<File | null>(null);
+  const [uploadDialogOpen, setUploadDialogOpen] = useState(false);
 
   // Redirect to login if not authenticated - from Replit Auth blueprint
   useEffect(() => {
@@ -38,11 +42,12 @@ export default function Dashboard() {
   });
 
   const uploadMutation = useMutation({
-    mutationFn: async ({ file, patientId, patientName }: { file: File; patientId: string; patientName: string }) => {
+    mutationFn: async ({ file, patientId, patientName, hospitalName }: { file: File; patientId: string; patientName: string; hospitalName: string }) => {
       const formData = new FormData();
       formData.append('scan', file);
       formData.append('patientId', patientId);
       formData.append('patientName', patientName);
+      formData.append('hospitalName', hospitalName);
 
       const response = await fetch('/api/scans/upload', {
         method: 'POST',
@@ -83,11 +88,15 @@ export default function Dashboard() {
   });
 
   const handleUpload = (file: File) => {
-    // Generate patient ID and name (in real app, would be a form)
-    const patientId = `PT-${Date.now()}`;
-    const patientName = `Patient ${Math.floor(Math.random() * 1000)}`;
-    
-    uploadMutation.mutate({ file, patientId, patientName });
+    setPendingFile(file);
+    setUploadDialogOpen(true);
+  };
+
+  const handleConfirmUpload = (patientId: string, patientName: string, hospitalName: string) => {
+    if (pendingFile) {
+      uploadMutation.mutate({ file: pendingFile, patientId, patientName, hospitalName });
+      setPendingFile(null);
+    }
   };
 
   const handleViewScan = (id: string) => {
@@ -95,11 +104,14 @@ export default function Dashboard() {
   };
 
   const handleDownloadReport = (id: string) => {
-    console.log("Download report:", id);
-    toast({
-      title: "Report Download",
-      description: "Report download feature coming soon",
-    });
+    const scan = scans.find(s => s.id === id);
+    if (scan) {
+      generatePatientReport(scan);
+      toast({
+        title: "Report Downloaded",
+        description: `Report for ${scan.patientName} has been downloaded`,
+      });
+    }
   };
 
   if (authLoading || !isAuthenticated) {
@@ -200,6 +212,7 @@ export default function Dashboard() {
                 id={scan.id!}
                 patientId={scan.patientId}
                 patientName={scan.patientName}
+                hospitalName={scan.hospitalName}
                 uploadDate={new Date(scan.uploadDate)}
                 status={scan.status as any}
                 tumorType={scan.tumorType || undefined}
@@ -211,6 +224,13 @@ export default function Dashboard() {
           </div>
         )}
       </div>
+
+      <UploadDialog
+        open={uploadDialogOpen}
+        onOpenChange={setUploadDialogOpen}
+        file={pendingFile}
+        onConfirm={handleConfirmUpload}
+      />
     </div>
   );
 }

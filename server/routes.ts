@@ -66,6 +66,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         userId,
         patientId: req.body.patientId,
         patientName: req.body.patientName,
+        hospitalName: req.body.hospitalName,
         imageUrl: `/uploads/${file.filename}`,
         status: 'analyzing',
       });
@@ -140,6 +141,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error fetching scan:", error);
       res.status(500).json({ message: "Failed to fetch scan" });
+    }
+  });
+
+  // Download scan report as PDF
+  app.get('/api/scans/:id/report', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const scan = await storage.getScan(req.params.id);
+      
+      if (!scan) {
+        return res.status(404).json({ message: "Scan not found" });
+      }
+
+      if (scan.userId !== userId) {
+        return res.status(403).json({ message: "Forbidden" });
+      }
+
+      // Return scan data for client-side PDF generation
+      res.json(scan);
+    } catch (error) {
+      console.error("Error generating report:", error);
+      res.status(500).json({ message: "Failed to generate report" });
     }
   });
 

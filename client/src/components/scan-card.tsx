@@ -1,13 +1,14 @@
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Eye, Download, Calendar, User } from "lucide-react";
+import { Eye, Download, Calendar, User, Building2 } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 
 interface ScanCardProps {
   id: string;
   patientId: string;
   patientName: string;
+  hospitalName?: string;
   uploadDate: Date;
   status: "pending" | "analyzing" | "completed" | "error";
   tumorType?: string;
@@ -20,6 +21,7 @@ export function ScanCard({
   id,
   patientId,
   patientName,
+  hospitalName,
   uploadDate,
   status,
   tumorType,
@@ -65,6 +67,14 @@ export function ScanCard({
               {patientId}
             </span>
           </div>
+          {hospitalName && (
+            <div className="flex items-center gap-2">
+              <Building2 className="h-4 w-4 text-muted-foreground" />
+              <span className="text-sm text-muted-foreground" data-testid={`text-hospital-${id}`}>
+                {hospitalName}
+              </span>
+            </div>
+          )}
         </div>
         {getStatusBadge()}
       </CardHeader>

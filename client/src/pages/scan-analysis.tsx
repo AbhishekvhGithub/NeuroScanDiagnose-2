@@ -1,7 +1,11 @@
 import { useRoute } from "wouter";
 import { MRIViewer } from "@/components/mri-viewer";
 import { AnalysisResults } from "@/components/analysis-results";
+import { FeatureExtractionInfo } from "@/components/feature-extraction-info";
+import { SecurityInfo } from "@/components/security-info";
+import { PreprocessingInfo } from "@/components/preprocessing-info";
 import { Button } from "@/components/ui/button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ArrowLeft, FileText } from "lucide-react";
 import { useLocation } from "wouter";
 
@@ -72,6 +76,45 @@ export default function ScanAnalysis() {
           />
         </div>
       </div>
+
+      <Tabs defaultValue="features" className="w-full">
+        <TabsList className="grid w-full grid-cols-3 bg-gradient-to-r from-primary/10 via-chart-2/10 to-chart-3/10">
+          <TabsTrigger 
+            value="features" 
+            className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-primary data-[state=active]:to-primary/80 data-[state=active]:text-primary-foreground"
+            data-testid="tab-features"
+          >
+            Feature Extraction
+          </TabsTrigger>
+          <TabsTrigger 
+            value="preprocessing"
+            className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-chart-2 data-[state=active]:to-chart-2/80 data-[state=active]:text-white"
+            data-testid="tab-preprocessing"
+          >
+            Preprocessing
+          </TabsTrigger>
+          <TabsTrigger 
+            value="security"
+            className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-chart-3 data-[state=active]:to-chart-3/80 data-[state=active]:text-white"
+            data-testid="tab-security"
+          >
+            Security
+          </TabsTrigger>
+        </TabsList>
+        <TabsContent value="features" className="mt-6">
+          <FeatureExtractionInfo
+            texture={mockScanData.features.texture}
+            shape={mockScanData.features.shape}
+            intensity={mockScanData.features.intensity}
+          />
+        </TabsContent>
+        <TabsContent value="preprocessing" className="mt-6">
+          <PreprocessingInfo />
+        </TabsContent>
+        <TabsContent value="security" className="mt-6">
+          <SecurityInfo />
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }
