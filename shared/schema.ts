@@ -30,6 +30,7 @@ export const scans = pgTable("scans", {
   userId: varchar("user_id").notNull().references(() => users.id),
   patientId: text("patient_id").notNull(),
   patientName: text("patient_name").notNull(),
+  hospitalName: text("hospital_name").notNull(),
   uploadDate: timestamp("upload_date").notNull().defaultNow(),
   imageUrl: text("image_url").notNull(),
   status: text("status").notNull().default("pending"),

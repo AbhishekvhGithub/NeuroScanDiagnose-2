@@ -51,6 +51,7 @@ export class MemStorage implements IStorage {
       userId: scanData.userId,
       patientId: scanData.patientId,
       patientName: scanData.patientName,
+      hospitalName: scanData.hospitalName,
       uploadDate: now,
       imageUrl: scanData.imageUrl,
       status: scanData.status ?? "pending",
