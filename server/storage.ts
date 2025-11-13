@@ -6,6 +6,7 @@ export interface IStorage {
   // User operations - Required for Replit Auth
   getUser(id: string): Promise<User | undefined>;
   upsertUser(user: UpsertUser): Promise<User>;
+  updateUser(id: string, data: Partial<User>): Promise<User>;
   
   // Scan operations
   createScan(scan: InsertScan): Promise<Scan>;
@@ -33,12 +34,30 @@ export class MemStorage implements IStorage {
       firstName: userData.firstName ?? null,
       lastName: userData.lastName ?? null,
       profileImageUrl: userData.profileImageUrl ?? null,
+      phoneNumber: userData.phoneNumber ?? null,
+      password: userData.password ?? null,
       createdAt: existingUser?.createdAt ?? now,
       updatedAt: now,
     };
     
     this.users.set(user.id, user);
     return user;
+  }
+
+  async updateUser(id: string, data: Partial<User>): Promise<User> {
+    const existingUser = this.users.get(id);
+    if (!existingUser) {
+      throw new Error(`User with id ${id} not found`);
+    }
+    
+    const updatedUser: User = {
+      ...existingUser,
+      ...data,
+      updatedAt: new Date(),
+    };
+    
+    this.users.set(id, updatedUser);
+    return updatedUser;
   }
 
   // Scan operations
