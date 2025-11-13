@@ -1,4 +1,4 @@
-import { type User, type UpsertUser, type Scan, type InsertScan } from "@shared/schema";
+import { type User, type UpsertUser, type Scan, type InsertScan, type DiagnosticReport, type InsertDiagnosticReport } from "@shared/schema";
 import { randomUUID } from "crypto";
 
 // Interface for storage operations
@@ -13,11 +13,19 @@ export interface IStorage {
   getScan(id: string): Promise<Scan | undefined>;
   getUserScans(userId: string): Promise<Scan[]>;
   updateScan(id: string, data: Partial<Scan>): Promise<Scan>;
+  
+  // Diagnostic Report operations
+  createDiagnosticReport(report: Omit<InsertDiagnosticReport, 'version'> & { scanId: string }): Promise<DiagnosticReport>;
+  getDiagnosticReport(id: string): Promise<DiagnosticReport | undefined>;
+  getReportsByScan(scanId: string): Promise<DiagnosticReport[]>;
+  getLatestReportByScan(scanId: string): Promise<DiagnosticReport | undefined>;
+  listUserReports(userId: string): Promise<DiagnosticReport[]>;
 }
 
 export class MemStorage implements IStorage {
   private users: Map<string, User> = new Map();
   private scans: Map<string, Scan> = new Map();
+  private diagnosticReports: Map<string, DiagnosticReport> = new Map();
 
   // User operations - Required for Replit Auth
   async getUser(id: string): Promise<User | undefined> {
@@ -112,6 +120,57 @@ export class MemStorage implements IStorage {
     
     this.scans.set(id, updatedScan);
     return updatedScan;
+  }
+
+  async createDiagnosticReport(reportData: Omit<InsertDiagnosticReport, 'version'> & { scanId: string }): Promise<DiagnosticReport> {
+    const id = randomUUID();
+    const now = new Date();
+    
+    const existingReports = Array.from(this.diagnosticReports.values())
+      .filter(report => report.scanId === reportData.scanId);
+    const version = existingReports.length > 0 
+      ? Math.max(...existingReports.map(r => r.version)) + 1 
+      : 1;
+    
+    const report: DiagnosticReport = {
+      id,
+      scanId: reportData.scanId,
+      version,
+      title: reportData.title ?? null,
+      summary: reportData.summary ?? null,
+      generatedAt: now,
+      generatedBy: reportData.generatedBy ?? null,
+      filePath: reportData.filePath,
+      metadata: reportData.metadata ?? null,
+      notes: reportData.notes ?? null,
+    };
+    
+    this.diagnosticReports.set(id, report);
+    return report;
+  }
+
+  async getDiagnosticReport(id: string): Promise<DiagnosticReport | undefined> {
+    return this.diagnosticReports.get(id);
+  }
+
+  async getReportsByScan(scanId: string): Promise<DiagnosticReport[]> {
+    return Array.from(this.diagnosticReports.values())
+      .filter(report => report.scanId === scanId)
+      .sort((a, b) => b.version - a.version);
+  }
+
+  async getLatestReportByScan(scanId: string): Promise<DiagnosticReport | undefined> {
+    const reports = await this.getReportsByScan(scanId);
+    return reports.length > 0 ? reports[0] : undefined;
+  }
+
+  async listUserReports(userId: string): Promise<DiagnosticReport[]> {
+    const userScans = await this.getUserScans(userId);
+    const scanIds = new Set(userScans.map(scan => scan.id));
+    
+    return Array.from(this.diagnosticReports.values())
+      .filter(report => scanIds.has(report.scanId))
+      .sort((a, b) => b.generatedAt.getTime() - a.generatedAt.getTime());
   }
 }
 
