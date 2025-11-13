@@ -3,6 +3,8 @@ import { createServer, type Server } from "http";
 import multer from "multer";
 import path from "path";
 import express from "express";
+import bcrypt from "bcrypt";
+import { z } from "zod";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
 import { insertScanSchema } from "@shared/schema";
@@ -39,15 +41,98 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Serve uploaded files - protected by authentication
   app.use('/uploads', isAuthenticated, express.static('uploads'));
 
+  // Validation schemas
+  const updateProfileSchema = z.object({
+    firstName: z.string().min(1).optional(),
+    lastName: z.string().min(1).optional(),
+    phoneNumber: z.string().optional(),
+  });
+
+  const updatePasswordSchema = z.object({
+    currentPassword: z.string().min(1),
+    newPassword: z.string().min(8, "Password must be at least 8 characters"),
+  });
+
+  // Helper to remove password from user object
+  const sanitizeUser = (user: any) => {
+    const { password, ...sanitized } = user;
+    return sanitized;
+  };
+
   // Auth routes - from Replit Auth blueprint
   app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
-      res.json(user);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+      res.json(sanitizeUser(user));
     } catch (error) {
       console.error("Error fetching user:", error);
       res.status(500).json({ message: "Failed to fetch user" });
+    }
+  });
+
+  // Update user profile
+  app.patch('/api/user/profile', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      
+      const validationResult = updateProfileSchema.safeParse(req.body);
+      if (!validationResult.success) {
+        return res.status(400).json({ 
+          message: "Invalid profile data", 
+          errors: validationResult.error.errors 
+        });
+      }
+
+      const updatedUser = await storage.updateUser(userId, validationResult.data);
+      res.json(sanitizeUser(updatedUser));
+    } catch (error) {
+      console.error("Error updating user profile:", error);
+      res.status(500).json({ message: "Failed to update profile" });
+    }
+  });
+
+  // Update user password
+  app.patch('/api/user/password', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      
+      const validationResult = updatePasswordSchema.safeParse(req.body);
+      if (!validationResult.success) {
+        return res.status(400).json({ 
+          message: "Invalid password data", 
+          errors: validationResult.error.errors 
+        });
+      }
+
+      const { currentPassword, newPassword } = validationResult.data;
+      
+      const user = await storage.getUser(userId);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      // Verify current password if one is set
+      if (user.password) {
+        const isValid = await bcrypt.compare(currentPassword, user.password);
+        if (!isValid) {
+          return res.status(401).json({ message: "Current password is incorrect" });
+        }
+      }
+
+      // Hash the new password
+      const hashedPassword = await bcrypt.hash(newPassword, 10);
+      await storage.updateUser(userId, {
+        password: hashedPassword,
+      });
+      
+      res.json({ message: "Password updated successfully" });
+    } catch (error) {
+      console.error("Error updating password:", error);
+      res.status(500).json({ message: "Failed to update password" });
     }
   });
 

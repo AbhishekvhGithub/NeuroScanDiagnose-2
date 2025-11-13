@@ -23,6 +23,10 @@ import Landing from "@/pages/landing";
 import Dashboard from "@/pages/dashboard";
 import ScanAnalysis from "@/pages/scan-analysis";
 import ReportPage from "@/pages/report-page";
+import UploadPage from "@/pages/upload";
+import CasesPage from "@/pages/cases";
+import ReportsPage from "@/pages/reports";
+import SettingsPage from "@/pages/settings";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -35,6 +39,10 @@ function Router() {
       ) : (
         <>
           <Route path="/" component={Dashboard} />
+          <Route path="/upload" component={UploadPage} />
+          <Route path="/cases" component={CasesPage} />
+          <Route path="/reports" component={ReportsPage} />
+          <Route path="/settings" component={SettingsPage} />
           <Route path="/scan/:id" component={ScanAnalysis} />
           <Route path="/report/:id" component={ReportPage} />
         </>
